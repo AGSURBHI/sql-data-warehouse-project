@@ -1,7 +1,27 @@
--- GOLD LAYER
+/*
+===============================================================================
+DDL Script: Create Gold Views
+===============================================================================
+Script Purpose:
+	This Script creates views for the Gold layer in the data warehouse.
+	The Gold layer represents the final dimension and fact tables (Star Schema)
 
--- Creating Dimension Customer
+	Each view performs transformations and combines data from the Silver layer
+	to produce a clean, enriched, and business-ready dataset.
+
+Usage:
+	- These views can be queried directly for analytics and reporting.
+===============================================================================
+*/
+
+-- ============================================================================
+-- Creating Dimension Customer: gold.dim_customers
+-- ============================================================================
 -- After joining table, check if any duplicates were introduced by the join logic(count customer)
+
+If OBJECT_ID('gold.dim_customers', 'V') IS NOT NULL
+	DROP VIEW gold.dim_customers;
+GO
 
 CREATE VIEW gold.dim_customers AS 
 SELECT 
@@ -23,9 +43,13 @@ ON ci.cst_key = ca.cid
 LEFT JOIN silver.erp_loc_a101 la
 ON ci.cst_key = la.cid
 
--- ================================================
+-- ============================================================================
+-- Creating Dimension Product: gold.dim_products 
+-- ============================================================================
 
--- Creating Dimension Product
+If OBJECT_ID('gold.dim_products', 'V') IS NOT NULL
+	DROP VIEW gold.dim_products;
+GO
 
 CREATE VIEW gold.dim_products AS
 SELECT
@@ -42,13 +66,17 @@ SELECT
 	pn.prd_start_dt AS start_date
 FROM silver.crm_prd_info pn
 LEFT JOIN silver.erp_px_cat_g1v2 pc
-	ON pn.cat_id = pc.id
+ON pn.cat_id = pc.id
 WHERE prd_end_dt IS NULL   -- Filter out all historical data
 
--- ===========================================================
-
--- Fact Sales
+-- ============================================================================
+-- Fact Sales: gold.fact_sales
+-- ============================================================================
 -- Use the dimension's surrogate keys instead of IDs to easily connect facts with dimensions.
+
+If OBJECT_ID('gold.fact_sales', 'V') IS NOT NULL
+	DROP VIEW gold.fact_sales;
+GO
 
 CREATE VIEW gold.fact_sales AS
 SELECT
