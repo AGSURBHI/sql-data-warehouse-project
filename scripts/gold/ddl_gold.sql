@@ -70,7 +70,7 @@ ON pn.cat_id = pc.id
 WHERE prd_end_dt IS NULL   -- Filter out all historical data
 
 -- ============================================================================
--- Fact Sales: gold.fact_sales
+-- Create Fact Sales: gold.fact_sales
 -- ============================================================================
 -- Use the dimension's surrogate keys instead of IDs to easily connect facts with dimensions.
 
